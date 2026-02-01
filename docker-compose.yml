@@ -1,0 +1,25 @@
+services:
+  mcp-agent-skills:
+    image: ${AGENT_SKILLS_IMAGE:-mcp-agent-skills:latest}
+    container_name: mcp-agent-skills-server
+    ports:
+      - "8018:8018"
+    environment:
+      SKILLS_DIR: ${SKILLS_DIR:-/data/skills}
+      # Set to "object_store" to use the object store backend
+      SKILLS_BACKEND: ${SKILLS_BACKEND:-object_store}
+      SKILLS_CACHE_DIR: ${SKILLS_CACHE_DIR:-/data/cache}
+      # Object store settings (only used if SKILLS_BACKEND=object_store)
+      OBJECT_STORE_ENDPOINT: ${OBJECT_STORE_ENDPOINT}
+      OBJECT_STORE_ACCESS_KEY: ${OBJECT_STORE_ACCESS_KEY}
+      OBJECT_STORE_SECRET_KEY: ${OBJECT_STORE_SECRET_KEY}
+      OBJECT_STORE_REGION: ${OBJECT_STORE_REGION:-us-west-2}
+      OBJECT_STORE_BUCKET: ${OBJECT_STORE_BUCKET:-agent-skills}
+      OBJECT_STORE_SECURE: ${OBJECT_STORE_SECURE:-true}
+    volumes:
+      # - ./skills:/data/skills
+      - skills-cache:/data/cache
+    restart: unless-stopped
+
+volumes:
+  skills-cache:

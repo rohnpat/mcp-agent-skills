@@ -1,0 +1,19 @@
+services:
+  mcp-agent-skills:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    ports:
+      - "8018:8018"
+    environment:
+      SKILLS_DIR: ${SKILLS_DIR:-/data/skills}
+      # Set to "object_store" to use the object store backend
+      SKILLS_BACKEND: ${SKILLS_BACKEND:-local}
+      SKILLS_CACHE_DIR: ${SKILLS_CACHE_DIR:-/data/cache}
+    volumes:
+      - ~/.agent/skills:/data/skills
+      - skills-cache:/data/cache
+    restart: unless-stopped
+
+volumes:
+  skills-cache:
