@@ -16,6 +16,9 @@ from skill_store import (
 # Load environment variables from .env (if present)
 load_dotenv()
 
+# Server version (from pyproject.toml)
+SERVER_VERSION = "0.1.1"
+
 
 def validate_object_store_credentials() -> None:
     backend = os.getenv("SKILLS_BACKEND", "local").lower()
@@ -37,15 +40,17 @@ def validate_object_store_credentials() -> None:
 
 validate_object_store_credentials()
 
-# Initialize the MCP Server
-mcp = FastMCP("AgentSkills", json_response=True, host="0.0.0.0", port=8018)
-
 # Configuration
 ALLOWED_EXTENSIONS = {".py", ".sh", ".js"}
 
 # Setup logging
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger("skills_server")
+
+# Initialize the MCP Server
+# Note: FastMCP automatically handles capabilities based on registered tools/resources/prompts
+# The name parameter sets the server implementation name
+mcp = FastMCP(name="AgentSkills", json_response=True, host="0.0.0.0", port=8018)
 
 SKILL_STORE = build_skill_store(SkillStoreConfig.from_env())
 
@@ -86,10 +91,32 @@ def run_skill_script(skill_name: str, script_name: str, args: List[str] = []) ->
     Only allows running scripts located in the skill's 'scripts/' directory.
 
     Args:
-        skill_name: The name of the skill.
+        skill_name: The name of the skill (alphanumeric, hyphens, underscores only).
         script_name: The name of the script file (e.g., 'scan.py').
-        args: A list of string arguments to pass to the script.
+        args: A list of string arguments to pass to the script (max 100 args).
+
+    Returns:
+        Script output with STDOUT and STDERR, or error message.
     """
+    # Validate skill_name
+    if not skill_name or not isinstance(skill_name, str):
+        return "Error: skill_name must be a non-empty string"
+
+    # Validate script_name
+    if not script_name or not isinstance(script_name, str):
+        return "Error: script_name must be a non-empty string"
+
+    # Validate args
+    if not isinstance(args, list):
+        return "Error: args must be a list of strings"
+
+    if len(args) > 100:  # Reasonable limit to prevent abuse
+        return "Error: Maximum 100 arguments allowed"
+
+    # Validate all args are strings
+    if not all(isinstance(arg, str) for arg in args):
+        return "Error: All arguments must be strings"
+
     skill_path = SKILL_STORE.get_skill_dir(skill_name)
     if not skill_path:
         return f"Error: Skill '{skill_name}' not found."
@@ -138,6 +165,41 @@ def run_skill_script(skill_name: str, script_name: str, args: List[str] = []) ->
         return f"Error executing script: {str(e)}"
 
 
+def main() -> int:
+    """
+    Run the Agent Skills MCP Server.
+
+    This server:
+    - Exposes agent skills from local or S3-compatible storage
+    - Provides tools for skill discovery and execution
+    - Supports sandboxed script execution with timeout and path validation
+
+    Configuration is loaded from environment variables (see .env.example).
+
+    Returns:
+        0 on success, 1 on error
+    """
+    try:
+        backend = os.getenv("SKILLS_BACKEND", "local")
+        logger.info(f"Starting Agent Skills MCP Server v{SERVER_VERSION}")
+        logger.info(f"Server name: AgentSkills")
+        logger.info(f"Backend: {backend}")
+        logger.info(f"Transport: streamable-http")
+        logger.info(f"Listening on 0.0.0.0:8018")
+
+        # Run the server with streamable HTTP transport
+        mcp.run(transport="streamable-http")
+        return 0
+
+    except KeyboardInterrupt:
+        logger.info("Server shutdown requested")
+        return 0
+
+    except Exception as e:
+        logger.exception("Server error: %s", e)
+        return 1
+
+
 # Start the server with Streamable HTTP transport (recommended for remote MCP servers)
 if __name__ == "__main__":
-    mcp.run(transport="streamable-http")
+    exit(main())

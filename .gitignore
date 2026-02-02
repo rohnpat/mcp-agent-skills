@@ -12,5 +12,6 @@ wheels/
 .ruff_cache/
 .opencode/
 
+.DS_Store
 skills/*.*
 docs/*.*

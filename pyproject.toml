@@ -1,6 +1,6 @@
 [project]
 name = "mcp-agent-skills"
-version = "0.1.0"
+version = "0.1.1"
 description = "MCP server that exposes agent skills from a centralized storage."
 readme = "README.md"
 requires-python = ">=3.13"

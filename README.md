@@ -1,6 +1,8 @@
 # mcp-agent-skills
 
-Model Context Protocol (MCP) server that exposes a dynamic agent-skills system. Agents discover skills at runtime, read their instructions, and then execute scripts in a sandboxed environment.
+Model Context Protocol (MCP) server that exposes a dynamic agent-skills system. Agents discover skills at runtime, read their instructions, and then execute scripts in a sandboxed environment.  
+
+![Infographics](./assets/infographics.png)
 
 ## Overview
 

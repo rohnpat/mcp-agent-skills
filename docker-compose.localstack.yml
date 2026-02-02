@@ -1,5 +1,5 @@
 services:
-  mcp-agent-skills:
+  agent-skills:
     build:
       context: .
       dockerfile: Dockerfile

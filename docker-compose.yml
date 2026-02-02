@@ -1,7 +1,7 @@
 services:
-  mcp-agent-skills:
+  agent-skills:
     image: ${AGENT_SKILLS_IMAGE:-mcp-agent-skills:latest}
-    container_name: mcp-agent-skills-server
+    container_name: agent-skills-server
     ports:
       - "8018:8018"
     environment:
